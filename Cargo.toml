@@ -1,0 +1,24 @@
+[package]
+name = "gemcap-language-server"
+version = "0.1.0"
+edition = "2024"
+description = "A language server for writing gemini capsule implemented in rust"
+authors = ["Lu Kai <mailto:lukai@mail.ustc.edu.cn>"]
+readme = "README.md"
+repository = "https://github.com/trislu/gemcap-language-server"
+keywords = ["gemini", "server", "tls", "gemtext", "capsule"]
+categories = ["development-tools"]
+
+[dependencies]
+
+once_cell = "1.21"
+ropey = "1.6"
+rust-embed = { version = "8.7", features = ["include-exclude"] }
+serde = { version = "1.0", features = ["derive"] }
+strum = "0.27"
+strum_macros = "0.27"
+thiserror = "2.0"
+tokio = { version = "1.37", features = ["full"] }
+toml = "0.9"
+tower-lsp-server = "0.23"
+tree-sitter = "0.25"
