@@ -24,6 +24,7 @@
 #![deny(clippy::print_stderr)]
 
 mod client;
+mod config;
 mod server;
 
 use tower_lsp_server::LspService;

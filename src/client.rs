@@ -8,6 +8,10 @@ pub(crate) fn init(c: Client) {
     let _ = CLIENT_INSTANCE.set(c);
 }
 
+pub(crate) fn get_client() -> Option<Client> {
+    CLIENT_INSTANCE.get().cloned()
+}
+
 pub(crate) struct Window;
 
 #[macro_export]
