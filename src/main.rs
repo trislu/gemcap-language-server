@@ -25,6 +25,7 @@
 
 mod client;
 mod config;
+mod fold;
 mod gemtext;
 mod semantic_token;
 mod server;

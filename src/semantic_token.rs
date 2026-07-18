@@ -7,9 +7,9 @@ use tower_lsp_server::ls_types::{
     SemanticTokensLegend, SemanticTokensOptions, SemanticTokensResult,
     SemanticTokensServerCapabilities,
 };
-use tree_sitter_gemtext::{Token, TokenType, tokenize};
+use tree_sitter_gemtext::{Token, TokenType};
 
-use crate::{client::Window, gemtext::Gemtext, info};
+use crate::gemtext::Gemtext;
 
 fn to_semantic_token_type(val: TokenType) -> SemanticTokenType {
     // (see also https://code.visualstudio.com/api/language-extensions/semantic-highlight-guide#standard-token-types-and-modifiers)
@@ -59,21 +59,19 @@ fn retard_encode(rope: &Rope, prev: Range<usize>, token: &Token) -> SemanticToke
     }
 }
 
-fn to_semantic_tokens(rope: &Rope, tokens: Vec<Token>) -> Vec<SemanticToken> {
+fn to_semantic_tokens(rope: &Rope, tokens: &Vec<Token>) -> Vec<SemanticToken> {
     let mut semantic_tokens = vec![];
     let mut prev_range = 0..0;
     for token in tokens {
-        semantic_tokens.push(retard_encode(rope, prev_range.clone(), &token));
+        semantic_tokens.push(retard_encode(rope, prev_range.clone(), token));
         prev_range = token.1.clone();
     }
-    Window::log_sync(info!(format!("semantic tokens: {:?}", semantic_tokens)));
     semantic_tokens
 }
 
 pub(crate) fn parse_from(gemtext: &Gemtext) -> Option<SemanticTokensResult> {
     Some(SemanticTokensResult::Tokens(SemanticTokens {
         result_id: Some(gemtext.version.to_string()),
-        data: tokenize(&gemtext.rope.to_string())
-            .map_or(vec![], |tokens| to_semantic_tokens(&gemtext.rope, tokens)),
+        data: to_semantic_tokens(&gemtext.rope, &gemtext.tokens),
     }))
 }

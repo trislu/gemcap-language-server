@@ -6,15 +6,17 @@ use tower_lsp_server::{
     jsonrpc::{self, Error},
     ls_types::{
         ConfigurationItem, DeleteFilesParams, DidChangeConfigurationParams,
-        DidChangeTextDocumentParams, DidOpenTextDocumentParams, InitializeParams, InitializeResult,
-        InitializedParams, SemanticTokensParams, SemanticTokensResult, ServerCapabilities,
-        ServerInfo, TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
+        DidChangeTextDocumentParams, DidOpenTextDocumentParams, FoldingRange, FoldingRangeParams,
+        FoldingRangeProviderCapability, InitializeParams, InitializeResult, InitializedParams,
+        SemanticTokensParams, SemanticTokensResult, ServerCapabilities, ServerInfo,
+        TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
     },
 };
 
 use crate::{
     client::{self, Window, Workspace},
     config::Config,
+    fold,
     gemtext::Gemtext,
     info, semantic_token, warning,
 };
@@ -53,6 +55,7 @@ impl LanguageServer for Server {
                     TextDocumentSyncKind::FULL,
                 )),
                 semantic_tokens_provider: Some(semantic_token::capability()),
+                folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
                 ..Default::default()
             },
             ..Default::default()
@@ -152,6 +155,19 @@ impl LanguageServer for Server {
         Window::async_log(info!(format!("semantic_tokens_full: {uri}"))).await;
         match self.gemtext_cache.get(uri).await {
             Some(gemtext) => Ok(semantic_token::parse_from(&gemtext)),
+            None => Err(Error::internal_error()),
+        }
+    }
+
+    async fn folding_range(
+        &self,
+        params: FoldingRangeParams,
+    ) -> jsonrpc::Result<Option<Vec<FoldingRange>>> {
+        //Ok(Some(vec![]))
+        let uri = &params.text_document.uri.to_string();
+        Window::async_log(info!(format!("semantic_tokens_full: {uri}"))).await;
+        match self.gemtext_cache.get(uri).await {
+            Some(gemtext) => Ok(Some(fold::parse_from(&gemtext))),
             None => Err(Error::internal_error()),
         }
     }

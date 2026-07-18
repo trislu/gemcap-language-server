@@ -1,9 +1,11 @@
 use ropey::Rope;
+use tree_sitter_gemtext::{Token, tokenize};
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Gemtext {
     pub(crate) rope: Rope,
     pub(crate) version: i32,
+    pub(crate) tokens: Vec<Token>,
 }
 
 impl Gemtext {
@@ -11,6 +13,7 @@ impl Gemtext {
         Gemtext {
             rope: Rope::from_str(text),
             version,
+            tokens: tokenize(text).unwrap_or_default(),
         }
     }
 }
