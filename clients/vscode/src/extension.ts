@@ -94,12 +94,24 @@ export async function activate(context: ExtensionContext) {
             }
         })
         if (address) {
-            await workspace.getConfiguration(extension_id).update("address", address, ConfigurationTarget.Workspace)
+            await workspace.getConfiguration(extension_id).update("capsule_address", address, ConfigurationTarget.Workspace)
             window.showInformationMessage(`Capsule address set to ${address}`)
         }
     })
 
     context.subscriptions.push(disposable)
+
+    // Forward configuration changes to the server so it can re-fetch
+    // via workspace/configuration with the proper scope.
+    context.subscriptions.push(
+        workspace.onDidChangeConfiguration((e) => {
+            if (e.affectsConfiguration(extension_id)) {
+                client.sendNotification("workspace/didChangeConfiguration", {
+                    settings: workspace.getConfiguration(extension_id),
+                })
+            }
+        }),
+    )
 
     log(`starting language client...`)
     await client.start()

@@ -1,4 +1,4 @@
-use std::sync::OnceLock;
+use std::{str::FromStr, sync::OnceLock};
 
 use moka::future::Cache;
 use tower_lsp_server::{
@@ -7,11 +7,13 @@ use tower_lsp_server::{
     ls_types::{
         ConfigurationItem, DeleteFilesParams, DidChangeConfigurationParams,
         DidChangeTextDocumentParams, DidOpenTextDocumentParams, FoldingRange, FoldingRangeParams,
-        FoldingRangeProviderCapability, InitializeParams, InitializeResult, InitializedParams,
+        FoldingRangeProviderCapability, GotoDefinitionParams, GotoDefinitionResponse,
+        InitializeParams, InitializeResult, InitializedParams, Location, OneOf, Range,
         SemanticTokensParams, SemanticTokensResult, ServerCapabilities, ServerInfo,
         TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
     },
 };
+use tree_sitter_gemtext::TokenType::LinkUrl;
 
 use crate::{
     client::{self, Window, Workspace},
@@ -56,6 +58,7 @@ impl LanguageServer for Server {
                 )),
                 semantic_tokens_provider: Some(semantic_token::capability()),
                 folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
+                definition_provider: Some(OneOf::Left(true)),
                 ..Default::default()
             },
             ..Default::default()
@@ -85,24 +88,13 @@ impl LanguageServer for Server {
         Ok(())
     }
 
-    async fn did_change_configuration(&self, _: DidChangeConfigurationParams) {
-        Window::log(info!("did_change_configuration")).await;
-        // didChangeConfiguration sends the full flat VS Code settings
-        // (e.g. { "gemtext.address": "...", "editor.fontSize": 14 }).
-        // We extract the "gemtext" section to rebuild a scoped config.
+    async fn did_change_configuration(&self, params: DidChangeConfigurationParams) {
+        Window::log(info!(format!("did_change_configuration {:?}", params))).await;
         let Some(uri) = self.root_uri.get() else {
             return;
         };
-        // Re-fetch config via workspace/configuration to get the
-        // properly scoped settings matching our section.
-        let item = ConfigurationItem {
-            scope_uri: Some(uri.clone()),
-            section: Some("gemtext".to_owned()),
-        };
-        if let Ok(values) = Workspace::configuration(vec![item]).await
-            && let Some(value) = values.into_iter().next()
-            && let Ok(config) = serde_json::from_value::<Config>(value)
-        {
+        if let Ok(config) = serde_json::from_value::<Config>(params.settings) {
+            Window::log(info!(format!("update config for {:?}", uri.to_string()))).await;
             self.config_cache.insert(uri.to_string(), config).await;
         }
     }
@@ -170,5 +162,59 @@ impl LanguageServer for Server {
             Some(gemtext) => Ok(Some(fold::parse_from(&gemtext))),
             None => Err(Error::internal_error()),
         }
+    }
+
+    async fn goto_definition(
+        &self,
+        params: GotoDefinitionParams,
+    ) -> jsonrpc::Result<Option<GotoDefinitionResponse>> {
+        let pos = &params.text_document_position_params;
+        let uri = pos.text_document.uri.to_string();
+        let line = pos.position.line as usize;
+
+        Window::log(info!(format!("goto_definition: {:?}", pos.position))).await;
+
+        let workspace_uri = self.root_uri.get().ok_or(Error::internal_error())?;
+
+        let Some(config) = self.config_cache.get(&workspace_uri.to_string()).await else {
+            Window::log(info!(format!("config not cached: {:?}", workspace_uri))).await;
+            return Ok(None);
+        };
+        let Some(address) = config.capsule_address.as_ref() else {
+            Window::log(info!("capsule host address not set")).await;
+            return Ok(None);
+        };
+        let Some(gemtext) = self.gemtext_cache.get(&uri).await else {
+            Window::log(warning!(format!("failed to found gemtext: {uri}"))).await;
+            return Ok(None);
+        };
+
+        // Find the LinkUrl token at the cursor line
+        let link_url_text = gemtext
+            .tokens
+            .iter()
+            .find(|t| t.0 == LinkUrl && line == gemtext.rope.byte_to_line(t.1.start))
+            .map(|t| gemtext.rope.byte_slice(t.1.clone()).to_string())
+            .map(|s| s.trim().to_string());
+
+        Window::log(info!(format!("goto trimed url: {:?}", link_url_text))).await;
+        let link_url = match link_url_text {
+            Some(url) if url.starts_with(address.as_str()) => url,
+            _ => return Ok(None),
+        };
+
+        // Strip capsule address to get the relative path, then resolve against the workspace root
+        let rel_path = &link_url[address.len()..];
+        let local_uri_str = format!(
+            "{}{}",
+            workspace_uri.as_str().trim_end_matches('/'),
+            rel_path
+        );
+        Window::log(info!(format!("goto local url: {local_uri_str}"))).await;
+        let local_uri = Uri::from_str(&local_uri_str).map_err(|_| Error::internal_error())?;
+        Ok(Some(GotoDefinitionResponse::Scalar(Location {
+            uri: local_uri,
+            range: Range::default(),
+        })))
     }
 }

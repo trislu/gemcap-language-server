@@ -29,7 +29,7 @@
     "configuration": {
       "title": "Gemtext",
       "properties": {
-        "gemtext.address": {
+        "gemtext.capsule_address": {
           "type": "string",
           "default": "",
           "description": "Gemini capsule server address for the current workspace"
