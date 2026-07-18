@@ -45,7 +45,7 @@ pub(crate) fn capability() -> CompletionOptions {
     }
 }
 
-pub(crate) fn provide(trigger: String, position: Position) -> Option<CompletionResponse> {
+pub(crate) fn handle(trigger: String, position: Position) -> Option<CompletionResponse> {
     if (trigger != TRIGGER) || (position.character != 1) {
         return None;
     }

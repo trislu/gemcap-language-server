@@ -28,6 +28,7 @@ mod completion;
 mod config;
 mod fold;
 mod gemtext;
+mod goto;
 mod semantic_token;
 mod server;
 
