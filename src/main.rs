@@ -26,6 +26,7 @@
 mod client;
 mod config;
 mod gemtext;
+mod semantic_token;
 mod server;
 
 use tower_lsp_server::LspService;

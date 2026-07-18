@@ -36,6 +36,11 @@
         }
       }
     },
+    "configurationDefaults": {
+      "[gemtext]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    },
     "commands": [
       {
         "command": "gemtext.setCapsuleHostAddress",

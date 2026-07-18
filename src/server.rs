@@ -2,12 +2,13 @@ use std::sync::OnceLock;
 
 use moka::future::Cache;
 use tower_lsp_server::{
-    Client, LanguageServer, jsonrpc,
+    Client, LanguageServer,
+    jsonrpc::{self, Error},
     ls_types::{
         ConfigurationItem, DeleteFilesParams, DidChangeConfigurationParams,
         DidChangeTextDocumentParams, DidOpenTextDocumentParams, InitializeParams, InitializeResult,
-        InitializedParams, ServerCapabilities, ServerInfo, TextDocumentSyncCapability,
-        TextDocumentSyncKind, Uri,
+        InitializedParams, SemanticTokensParams, SemanticTokensResult, ServerCapabilities,
+        ServerInfo, TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
     },
 };
 
@@ -15,7 +16,7 @@ use crate::{
     client::{self, Window, Workspace},
     config::Config,
     gemtext::Gemtext,
-    info, warning,
+    info, semantic_token, warning,
 };
 
 #[derive(Debug)]
@@ -51,6 +52,7 @@ impl LanguageServer for Server {
                 text_document_sync: Some(TextDocumentSyncCapability::Kind(
                     TextDocumentSyncKind::FULL,
                 )),
+                semantic_tokens_provider: Some(semantic_token::capability()),
                 ..Default::default()
             },
             ..Default::default()
@@ -80,7 +82,7 @@ impl LanguageServer for Server {
         Ok(())
     }
 
-    async fn did_change_configuration(&self, params: DidChangeConfigurationParams) {
+    async fn did_change_configuration(&self, _: DidChangeConfigurationParams) {
         Window::async_log(info!("[Server] config changed")).await;
         // didChangeConfiguration sends the full flat VS Code settings
         // (e.g. { "gemtext.address": "...", "editor.fontSize": 14 }).
@@ -106,7 +108,13 @@ impl LanguageServer for Server {
         let uri = params.text_document.uri.to_string();
         Window::async_log(info!(format!("did_open: {uri}"))).await;
         self.gemtext_cache
-            .insert(uri, Gemtext::new(params.text_document.text.as_str()))
+            .insert(
+                uri,
+                Gemtext::new(
+                    params.text_document.text.as_str(),
+                    params.text_document.version,
+                ),
+            )
             .await;
     }
 
@@ -117,8 +125,12 @@ impl LanguageServer for Server {
             if change_event.range.is_some() {
                 Window::async_log(warning!(format!("unsupported incremental change"))).await;
             } else {
+                // Full document sync: the text is the complete new content.
                 self.gemtext_cache
-                    .insert(uri.clone(), Gemtext::new(&change_event.text))
+                    .insert(
+                        uri.clone(),
+                        Gemtext::new(&change_event.text, params.text_document.version),
+                    )
                     .await;
             }
         }
@@ -129,6 +141,18 @@ impl LanguageServer for Server {
             let uri = &file_deletion.uri;
             Window::async_log(info!(format!("did_delete_files: {uri}"))).await;
             self.gemtext_cache.remove(uri).await;
+        }
+    }
+
+    async fn semantic_tokens_full(
+        &self,
+        params: SemanticTokensParams,
+    ) -> jsonrpc::Result<Option<SemanticTokensResult>> {
+        let uri = &params.text_document.uri.to_string();
+        Window::async_log(info!(format!("semantic_tokens_full: {uri}"))).await;
+        match self.gemtext_cache.get(uri).await {
+            Some(gemtext) => Ok(semantic_token::parse_from(&gemtext)),
+            None => Err(Error::internal_error()),
         }
     }
 }
