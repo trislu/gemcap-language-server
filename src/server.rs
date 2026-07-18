@@ -12,7 +12,7 @@ use tower_lsp_server::{
 };
 
 use crate::{
-    client::{self, Window, get_client},
+    client::{self, Window, Workspace},
     config::Config,
     gemtext::Gemtext,
     info, warning,
@@ -59,21 +59,18 @@ impl LanguageServer for Server {
 
     async fn initialized(&self, _: InitializedParams) {
         Window::async_log(info!("[Server] initialized.")).await;
-
-        // Fetch the initial config from the client via workspace/configuration,
-        // scoped to this workspace folder.
         if let Some(uri) = self.root_uri.get() {
-            if let Some(client) = get_client() {
-                let item = ConfigurationItem {
-                    scope_uri: Some(uri.clone()),
-                    section: None,
-                };
-                if let Ok(values) = client.configuration(vec![item]).await
-                    && let Some(value) = values.into_iter().next()
-                    && let Ok(config) = serde_json::from_value::<Config>(value)
-                {
-                    self.config_cache.insert(uri.to_string(), config).await;
-                }
+            Window::async_log(info!(format!("Setup config for {}.", uri.to_string()))).await;
+            let item = ConfigurationItem {
+                scope_uri: Some(uri.clone()),
+                section: Some("gemtext".to_owned()),
+            };
+            if let Ok(values) = Workspace::configuration(vec![item]).await
+                && let Some(value) = values.into_iter().next()
+                && let Ok(config) = serde_json::from_value::<Config>(value)
+            {
+                Window::async_log(info!(format!("config: {:#?}", config))).await;
+                self.config_cache.insert(uri.to_string(), config).await;
             }
         }
     }
@@ -85,13 +82,22 @@ impl LanguageServer for Server {
 
     async fn did_change_configuration(&self, params: DidChangeConfigurationParams) {
         Window::async_log(info!("[Server] config changed")).await;
-        let Ok(config) = serde_json::from_value::<Config>(params.settings) else {
+        // didChangeConfiguration sends the full flat VS Code settings
+        // (e.g. { "gemtext.address": "...", "editor.fontSize": 14 }).
+        // We extract the "gemtext" section to rebuild a scoped config.
+        let Some(uri) = self.root_uri.get() else {
             return;
         };
-        // didChangeConfiguration does not carry a workspace identifier,
-        // but since the server only supports a single workspace, there is
-        // no ambiguity — the config belongs to that one workspace.
-        if let Some(uri) = self.root_uri.get() {
+        // Re-fetch config via workspace/configuration to get the
+        // properly scoped settings matching our section.
+        let item = ConfigurationItem {
+            scope_uri: Some(uri.clone()),
+            section: Some("gemtext".to_owned()),
+        };
+        if let Ok(values) = Workspace::configuration(vec![item]).await
+            && let Some(value) = values.into_iter().next()
+            && let Ok(config) = serde_json::from_value::<Config>(value)
+        {
             self.config_cache.insert(uri.to_string(), config).await;
         }
     }

@@ -9,13 +9,37 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
+    "languages": [
+      {
+        "id": "gemtext",
+        "aliases": [
+          "gemtext",
+          "gmi"
+        ],
+        "extensions": [
+          ".gmi"
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Gemtext",
+      "properties": {
+        "gemtext.address": {
+          "type": "string",
+          "default": "",
+          "description": "Gemini capsule server address for the current workspace"
+        }
+      }
+    },
     "commands": [
       {
-        "command": "gemtext.helloWorld",
-        "title": "Hello World"
+        "command": "gemtext.setCapsuleHostAddress",
+        "title": "gemtext: Set Capsule Host Address"
       }
     ]
   },
@@ -33,6 +57,9 @@
     "lint": "eslint src",
     "test": "vscode-test",
     "build-server-and-client": "cd ../.. && cargo build && cd clients/vscode && npm run compile"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^10.1.0"
   },
   "devDependencies": {
     "@types/vscode": "^1.125.0",

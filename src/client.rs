@@ -1,15 +1,14 @@
 use std::fmt::Display;
 use tokio::sync::OnceCell;
-use tower_lsp_server::{Client, ls_types::MessageType};
+use tower_lsp_server::{
+    Client, jsonrpc,
+    ls_types::{ConfigurationItem, LSPAny, MessageType},
+};
 
 static CLIENT_INSTANCE: OnceCell<Client> = OnceCell::const_new();
 
 pub(crate) fn init(c: Client) {
     let _ = CLIENT_INSTANCE.set(c);
-}
-
-pub(crate) fn get_client() -> Option<Client> {
-    CLIENT_INSTANCE.get().cloned()
 }
 
 pub(crate) struct Window;
@@ -47,6 +46,19 @@ impl Window {
         if let Some(client) = CLIENT_INSTANCE.get() {
             let client = client.clone();
             client.log_message(m.0, m.1).await;
+        }
+    }
+}
+
+pub(crate) struct Workspace;
+
+impl Workspace {
+    pub(crate) async fn configuration(
+        items: Vec<ConfigurationItem>,
+    ) -> jsonrpc::Result<Vec<LSPAny>> {
+        match CLIENT_INSTANCE.get() {
+            Some(c) => c.configuration(items).await,
+            None => Ok(vec![]),
         }
     }
 }
