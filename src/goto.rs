@@ -32,19 +32,25 @@ pub(crate) fn handle(
         if !url_text.starts_with(capsule) {
             return None; // not your capsule
         }
-        let rel_path = &url_text[capsule.len()..];
-        let local_uri_str = format!("{}{}", workspace_root.trim_end_matches('/'), rel_path);
+        let rel_path = url_text[capsule.len()..].trim_start_matches('/');
+        let local_uri_str = url::Url::parse(&format!("{}/", workspace_root.trim_end_matches('/')))
+            .ok()?
+            .join(rel_path)
+            .ok()?
+            .to_string();
         let Ok(local_uri) = Uri::from_str(&local_uri_str) else {
             return None;
         };
         let url_range = Range {
             start: Position {
                 line: pos.line,
-                character: ((url_token.1.start + leading) - line_start) as u32,
+                character: (gemtext.rope.byte_to_char(url_token.1.start + leading)
+                    - gemtext.rope.byte_to_char(line_start)) as u32,
             },
             end: Position {
                 line: pos.line,
-                character: ((url_token.1.end - trailing) - line_start) as u32,
+                character: (gemtext.rope.byte_to_char(url_token.1.end - trailing)
+                    - gemtext.rope.byte_to_char(line_start)) as u32,
             },
         };
         return Some(GotoDefinitionResponse::Link(vec![LocationLink {
