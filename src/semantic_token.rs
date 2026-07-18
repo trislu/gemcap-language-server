@@ -11,6 +11,7 @@ use tree_sitter_gemtext::{Token, TokenType};
 
 use crate::gemtext::Gemtext;
 
+// TODO: customize mapping
 fn to_semantic_token_type(val: TokenType) -> SemanticTokenType {
     // (see also https://code.visualstudio.com/api/language-extensions/semantic-highlight-guide#standard-token-types-and-modifiers)
     match val {
@@ -41,37 +42,43 @@ pub(crate) fn capability() -> SemanticTokensServerCapabilities {
     })
 }
 
-// see https://github.com/microsoft/vscode-extension-samples/blob/5ae1f7787122812dcc84e37427ca90af5ee09f14/semantic-tokens-sample/vscode.proposed.d.ts#L71
-fn retard_encode(rope: &Rope, prev: Range<usize>, token: &Token) -> SemanticToken {
-    let (token_type, range) = (token.0 as u32, token.1.clone());
+/// Encodes a single token into VS Code's delta-based semantic token format.
+///
+/// See: https://github.com/microsoft/vscode-extension-samples/blob/5ae1f7787122812dcc84e37427ca90af5ee09f14/semantic-tokens-sample/vscode.proposed.d.ts#L71
+fn encode_token(rope: &Rope, prev: Range<usize>, token: &Token) -> SemanticToken {
+    let (token_type, range) = (token.0 as u32, &token.1);
     let prev_line = rope.byte_to_line(prev.start);
     let cur_line = rope.byte_to_line(range.start);
     let delta_line = (cur_line - prev_line) as u32;
+
+    let delta_start = if delta_line > 0 {
+        (range.start - rope.line_to_byte(cur_line)) as u32
+    } else {
+        (range.start - prev.start) as u32
+    };
+
     SemanticToken {
         delta_line,
-        delta_start: match delta_line > 0 {
-            true => (range.start - rope.line_to_byte(cur_line)) as u32,
-            false => (range.start - prev.start) as u32,
-        },
+        delta_start,
         length: (range.end - range.start) as u32,
         token_type,
         token_modifiers_bitset: 0,
     }
 }
 
-fn to_semantic_tokens(rope: &Rope, tokens: &Vec<Token>) -> Vec<SemanticToken> {
-    let mut semantic_tokens = vec![];
+fn to_semantic_tokens(rope: &Rope, tokens: &[Token]) -> Vec<SemanticToken> {
+    let mut semantic_tokens = Vec::with_capacity(tokens.len());
     let mut prev_range = 0..0;
     for token in tokens {
-        semantic_tokens.push(retard_encode(rope, prev_range.clone(), token));
+        semantic_tokens.push(encode_token(rope, prev_range, token));
         prev_range = token.1.clone();
     }
     semantic_tokens
 }
 
-pub(crate) fn parse_from(gemtext: &Gemtext) -> Option<SemanticTokensResult> {
-    Some(SemanticTokensResult::Tokens(SemanticTokens {
+pub(crate) fn parse_from(gemtext: &Gemtext) -> SemanticTokensResult {
+    SemanticTokensResult::Tokens(SemanticTokens {
         result_id: Some(gemtext.version.to_string()),
         data: to_semantic_tokens(&gemtext.rope, &gemtext.tokens),
-    }))
+    })
 }

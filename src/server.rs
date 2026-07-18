@@ -63,9 +63,9 @@ impl LanguageServer for Server {
     }
 
     async fn initialized(&self, _: InitializedParams) {
-        Window::async_log(info!("[Server] initialized.")).await;
+        Window::log(info!("[Server] initialized.")).await;
         if let Some(uri) = self.root_uri.get() {
-            Window::async_log(info!(format!("Setup config for {}.", uri.to_string()))).await;
+            Window::log(info!(format!("Setup config for {}.", uri.to_string()))).await;
             let item = ConfigurationItem {
                 scope_uri: Some(uri.clone()),
                 section: Some("gemtext".to_owned()),
@@ -74,19 +74,19 @@ impl LanguageServer for Server {
                 && let Some(value) = values.into_iter().next()
                 && let Ok(config) = serde_json::from_value::<Config>(value)
             {
-                Window::async_log(info!(format!("config: {:#?}", config))).await;
+                Window::log(info!(format!("config: {:#?}", config))).await;
                 self.config_cache.insert(uri.to_string(), config).await;
             }
         }
     }
 
     async fn shutdown(&self) -> jsonrpc::Result<()> {
-        Window::async_log(info!("[Server] shutdown :)")).await;
+        Window::log(info!("[Server] shutdown :)")).await;
         Ok(())
     }
 
     async fn did_change_configuration(&self, _: DidChangeConfigurationParams) {
-        Window::async_log(info!("[Server] config changed")).await;
+        Window::log(info!("did_change_configuration")).await;
         // didChangeConfiguration sends the full flat VS Code settings
         // (e.g. { "gemtext.address": "...", "editor.fontSize": 14 }).
         // We extract the "gemtext" section to rebuild a scoped config.
@@ -109,7 +109,7 @@ impl LanguageServer for Server {
 
     async fn did_open(&self, params: DidOpenTextDocumentParams) {
         let uri = params.text_document.uri.to_string();
-        Window::async_log(info!(format!("did_open: {uri}"))).await;
+        Window::log(info!(format!("did_open: {uri}"))).await;
         self.gemtext_cache
             .insert(
                 uri,
@@ -123,10 +123,10 @@ impl LanguageServer for Server {
 
     async fn did_change(&self, params: DidChangeTextDocumentParams) {
         let uri = params.text_document.uri.to_string();
-        Window::async_log(info!(format!("did_change: {uri}"))).await;
+        Window::log(info!(format!("did_change: {uri}"))).await;
         for change_event in &params.content_changes {
             if change_event.range.is_some() {
-                Window::async_log(warning!(format!("unsupported incremental change"))).await;
+                Window::log(warning!(format!("unsupported incremental change"))).await;
             } else {
                 // Full document sync: the text is the complete new content.
                 self.gemtext_cache
@@ -142,7 +142,7 @@ impl LanguageServer for Server {
     async fn did_delete_files(&self, params: DeleteFilesParams) {
         for file_deletion in &params.files {
             let uri = &file_deletion.uri;
-            Window::async_log(info!(format!("did_delete_files: {uri}"))).await;
+            Window::log(info!(format!("did_delete_file: {uri}"))).await;
             self.gemtext_cache.remove(uri).await;
         }
     }
@@ -152,9 +152,9 @@ impl LanguageServer for Server {
         params: SemanticTokensParams,
     ) -> jsonrpc::Result<Option<SemanticTokensResult>> {
         let uri = &params.text_document.uri.to_string();
-        Window::async_log(info!(format!("semantic_tokens_full: {uri}"))).await;
+        Window::log(info!(format!("semantic_tokens_full: {uri}"))).await;
         match self.gemtext_cache.get(uri).await {
-            Some(gemtext) => Ok(semantic_token::parse_from(&gemtext)),
+            Some(gemtext) => Ok(Some(semantic_token::parse_from(&gemtext))),
             None => Err(Error::internal_error()),
         }
     }
@@ -165,7 +165,7 @@ impl LanguageServer for Server {
     ) -> jsonrpc::Result<Option<Vec<FoldingRange>>> {
         //Ok(Some(vec![]))
         let uri = &params.text_document.uri.to_string();
-        Window::async_log(info!(format!("semantic_tokens_full: {uri}"))).await;
+        Window::log(info!(format!("folding_range: {uri}"))).await;
         match self.gemtext_cache.get(uri).await {
             Some(gemtext) => Ok(Some(fold::parse_from(&gemtext))),
             None => Err(Error::internal_error()),

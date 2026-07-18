@@ -42,7 +42,7 @@ impl Window {
         }
     }
 
-    pub(crate) async fn async_log<M: Display>(m: (MessageType, M)) {
+    pub(crate) async fn log<M: Display>(m: (MessageType, M)) {
         if let Some(client) = CLIENT_INSTANCE.get() {
             let client = client.clone();
             client.log_message(m.0, m.1).await;
