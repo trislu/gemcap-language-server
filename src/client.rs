@@ -34,6 +34,7 @@ macro_rules! warning {
 }
 
 impl Window {
+    #[allow(unused)]
     pub(crate) fn log_sync<M: Display>(m: (MessageType, M)) {
         if let Some(client) = CLIENT_INSTANCE.get() {
             let client = client.clone();

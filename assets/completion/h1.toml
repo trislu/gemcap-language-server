@@ -1,0 +1,15 @@
+label = "H1"
+detail = "# 1st Level Heading"
+new_text = "# "
+documentation = """
+# H1
+---
+
+**H1** limited to a single line and start with one # symbol followed by one mandatory space character:
+
+`# H1 starts with one sharp(#)`
+
+*Reference:*
+https://geminiprotocol.net/docs/gemtext.gmi
+https://geminiprotocol.net/docs/gemtext-specification.gmi
+"""

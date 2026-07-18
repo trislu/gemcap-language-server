@@ -1,0 +1,15 @@
+label = "List"
+detail = "* A list item"
+new_text = "* "
+documentation = """
+# List
+---
+
+Lines beginning with "* " are list items. This line type exists purely for stylistic reasons. The * may be replaced in advanced clients by a bullet symbol. Any text after the "* " should be presented to the user as if it were a text line, i.e. wrapped to fit the viewport and formatted \"nicely\". Advanced clients can take the space of the bullet symbol into account when wrapping long list items to ensure that all lines of text corresponding to the item are offset an equal distance from the edge of the screen.
+
+`* 1970-01-01`
+
+*Reference:*
+https://geminiprotocol.net/docs/gemtext.gmi
+https://geminiprotocol.net/docs/gemtext-specification.gmi
+"""

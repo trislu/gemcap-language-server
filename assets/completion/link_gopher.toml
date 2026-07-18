@@ -1,0 +1,15 @@
+label = "Link(gopher)"
+detail = "=> A link to gopher URL"
+new_text = "=> gopher://"
+documentation = """
+# Link(gopher)
+---
+
+All lines beginning with the two characters "=>" are link lines. Link lines allow Gemtext documents to link to other online resources, including other Gemtext documents. Link lines have the following syntax:
+
+`=>[<whitespace>]<URL>[<whitespace><USER-FRIENDLY LINK NAME>]`
+
+*Reference:*
+https://geminiprotocol.net/docs/gemtext.gmi
+https://geminiprotocol.net/docs/gemtext-specification.gmi
+"""

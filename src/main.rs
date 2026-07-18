@@ -24,6 +24,7 @@
 #![deny(clippy::print_stderr)]
 
 mod client;
+mod completion;
 mod config;
 mod fold;
 mod gemtext;

@@ -1,0 +1,15 @@
+label = "H2"
+detail = "## 2nd Level Heading"
+new_text = "## "
+documentation = """
+# H2
+---
+
+**H2** limited to a single line and start with two # symbols followed by one mandatory space character:
+
+`# H2 starts with two sharps(##)`
+
+*Reference:*
+https://geminiprotocol.net/docs/gemtext.gmi
+https://geminiprotocol.net/docs/gemtext-specification.gmi
+"""

@@ -5,11 +5,11 @@ use tower_lsp_server::{
     Client, LanguageServer,
     jsonrpc::{self, Error},
     ls_types::{
-        ConfigurationItem, DeleteFilesParams, DidChangeConfigurationParams,
-        DidChangeTextDocumentParams, DidOpenTextDocumentParams, FoldingRange, FoldingRangeParams,
-        FoldingRangeProviderCapability, GotoDefinitionParams, GotoDefinitionResponse,
-        InitializeParams, InitializeResult, InitializedParams, Location, OneOf, Range,
-        SemanticTokensParams, SemanticTokensResult, ServerCapabilities, ServerInfo,
+        CompletionParams, CompletionResponse, ConfigurationItem, DeleteFilesParams,
+        DidChangeConfigurationParams, DidChangeTextDocumentParams, DidOpenTextDocumentParams,
+        FoldingRange, FoldingRangeParams, FoldingRangeProviderCapability, GotoDefinitionParams,
+        GotoDefinitionResponse, InitializeParams, InitializeResult, InitializedParams, Location,
+        OneOf, Range, SemanticTokensParams, SemanticTokensResult, ServerCapabilities, ServerInfo,
         TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
     },
 };
@@ -17,6 +17,7 @@ use tree_sitter_gemtext::TokenType::LinkUrl;
 
 use crate::{
     client::{self, Window, Workspace},
+    completion,
     config::Config,
     fold,
     gemtext::Gemtext,
@@ -59,6 +60,7 @@ impl LanguageServer for Server {
                 semantic_tokens_provider: Some(semantic_token::capability()),
                 folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
                 definition_provider: Some(OneOf::Left(true)),
+                completion_provider: Some(completion::capability()),
                 ..Default::default()
             },
             ..Default::default()
@@ -155,7 +157,6 @@ impl LanguageServer for Server {
         &self,
         params: FoldingRangeParams,
     ) -> jsonrpc::Result<Option<Vec<FoldingRange>>> {
-        //Ok(Some(vec![]))
         let uri = &params.text_document.uri.to_string();
         Window::log(info!(format!("folding_range: {uri}"))).await;
         match self.gemtext_cache.get(uri).await {
@@ -216,5 +217,22 @@ impl LanguageServer for Server {
             uri: local_uri,
             range: Range::default(),
         })))
+    }
+
+    async fn completion(
+        &self,
+        params: CompletionParams,
+    ) -> jsonrpc::Result<Option<CompletionResponse>> {
+        let uri = &params.text_document_position.text_document.uri.to_string();
+        Window::log(info!(format!("completion: {uri}"))).await;
+
+        let pos = params.text_document_position.position;
+        if let Some(ctx) = params.context
+            && let Some(trigger) = ctx.trigger_character
+        {
+            Window::log(info!(format!("trigger gemtext completion: {:?}", pos))).await;
+            return Ok(completion::provide(trigger, pos));
+        }
+        Ok(None)
     }
 }

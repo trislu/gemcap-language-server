@@ -1,0 +1,15 @@
+label = "H3"
+detail = "### 3rd Level Heading"
+new_text = "### "
+documentation = """
+# H3
+---
+
+**H3** limited to a single line and start with three # symbols followed by one mandatory space character:
+
+`# H3 starts with three sharps(###)`
+
+*Reference:*
+https://geminiprotocol.net/docs/gemtext.gmi
+https://geminiprotocol.net/docs/gemtext-specification.gmi
+"""
