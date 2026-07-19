@@ -1,5 +1,10 @@
 # 💊 gemcap-language-server
 
+[![Rust CI](https://github.com/trislu/gemcap-language-server/actions/workflows/rust.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/rust.yml)
+[![Cargo Publish](https://github.com/trislu/gemcap-language-server/actions/workflows/publish.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/publish.yml)
+[![Latest Version](https://img.shields.io/crates/v/gemcap-language-server.svg)](https://crates.io/crates/gemcap-language-server)
+[![License](https://img.shields.io/crates/l/gemcap-language-server.svg)](LICENSE)
+
 ## You don't need this, unless 👇
 
 - You want *LSP* to write [gemini](https://geminiprotocol.net/docs/) capsules, 🤡 like me.
