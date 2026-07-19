@@ -5,6 +5,10 @@ on:
     tags:
       - "v*"
 
+permissions:
+  contents: write
+  pull-requests: read
+
 jobs:
   build-linux:
     name: Build Linux binary
@@ -144,3 +148,11 @@ jobs:
         with:
           name: vsix-packages
           path: output/*.vsix
+
+      - name: Upload VSIX to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: output/*.vsix
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
