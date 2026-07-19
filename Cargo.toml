@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "A language server for writing gemini capsule implemented in rust"
 authors = ["Lu Kai <mailto:lukai@mail.ustc.edu.cn>"]
+license = "MIT"
 readme = "README.md"
 repository = "https://github.com/trislu/gemcap-language-server"
 keywords = ["gemini", "server", "tls", "gemtext", "capsule"]
