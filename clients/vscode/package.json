@@ -2,6 +2,7 @@
   "name": "gemtext",
   "displayName": "gemtext",
   "description": "VSCode extension for MIME type text/gemini",
+  "publisher": "k19",
   "repository": {
     "type": "git",
     "url": "https://github.com/trislu/gemcap-language-server"
