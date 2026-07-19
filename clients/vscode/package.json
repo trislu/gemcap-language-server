@@ -2,12 +2,29 @@
   "name": "gemtext",
   "displayName": "gemtext",
   "description": "VSCode extension for MIME type text/gemini",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trislu/gemcap-language-server"
+  },
+  "license": "MIT",
+  "icon": "resources/images/icon.png",
+  "keywords": [
+    "gemini",
+    "gemtext",
+    "lsp",
+    "rust"
+  ],
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.125.0"
   },
   "categories": [
-    "Other"
+    "Formatters",
+    "Programming Languages"
   ],
   "activationEvents": [
     "onStartupFinished"
