@@ -1,10 +1,10 @@
 # 💊 gemcap-language-server
 
-[![Rust CI](https://github.com/trislu/gemcap-language-server/actions/workflows/rust.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/rust.yml)
-[![Cargo Publish](https://github.com/trislu/gemcap-language-server/actions/workflows/publish.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/publish.yml)
+[![Rust CI](https://github.com/trislu/gemcap-language-server/actions/workflows/rust-ci.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/rust-ci.yml)
+[![Cargo Publish](https://github.com/trislu/gemcap-language-server/actions/workflows/cargo-publish.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/cargo-publish.yml)
 [![Latest Version](https://img.shields.io/crates/v/gemcap-language-server.svg)](https://crates.io/crates/gemcap-language-server)
 [![License](https://img.shields.io/crates/l/gemcap-language-server.svg)](LICENSE)
-[![Version](https://img.shields.io/vscode-marketplace/v/k19.gemtext.svg)](https://marketplace.visualstudio.com/items?itemName=k19.gemtext)
+[![Version](https://img.shields.io/badge/dynamic/json?label=Visual%20Studio%20Marketplace&prefix=v&query=%24.version&url=https%3A%2F%2Fvscode-badge.azurewebsites.net%2Fapi%2Fget%2Fk19.gemtext)](https://marketplace.visualstudio.com/items?itemName=k19.gemtext)
 
 ## You don't need this, unless 👇
 
