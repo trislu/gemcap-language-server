@@ -1,0 +1,19 @@
+id = "gemtext"
+name = "gemtext"
+version = "0.0.1"
+schema_version = 1
+authors = ["kai <lukai@mail.ustc.edu.cn>"]
+description = "gemtext support"
+repository = "https://github.com/trislu/gemcap-language-server"
+
+[lib]
+kind = "Rust"
+version = "0.7.0"
+
+[grammars.gemtext]
+repository = "https://github.com/trislu/tree-sitter-gemtext"
+rev = "ebd2c2eff318575d5d0cd091a23588e1e670d31e"
+
+[language_servers.gemtext]
+name = "Gemcap Language Server"
+languages = ["gemtext"]

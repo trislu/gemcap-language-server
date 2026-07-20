@@ -1,0 +1,34 @@
+[
+  {
+    "token_type": "keyword",
+    "style": ["keyword"]
+  },
+  {
+    "token_type": "string",
+    "style": ["string"]
+  },
+  {
+    "token_type": "function",
+    "style": ["function"]
+  },
+  {
+    "token_type": "macro",
+    "style": ["function.special"]
+  },
+  {
+    "token_type": "regexp",
+    "style": ["string.special"]
+  },
+  {
+    "token_type": "comment",
+    "style": ["comment"]
+  },
+  {
+    "token_type": "namespace",
+    "style": ["string.special"]
+  },
+  {
+    "token_type": "typeParameter",
+    "style": ["type"]
+  }
+]
