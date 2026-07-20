@@ -4,6 +4,7 @@
 [![Cargo Publish](https://github.com/trislu/gemcap-language-server/actions/workflows/publish.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/publish.yml)
 [![Latest Version](https://img.shields.io/crates/v/gemcap-language-server.svg)](https://crates.io/crates/gemcap-language-server)
 [![License](https://img.shields.io/crates/l/gemcap-language-server.svg)](LICENSE)
+[![Version](https://img.shields.io/vscode-marketplace/v/k19.gemtext.svg)](https://marketplace.visualstudio.com/items?itemName=k19.gemtext)
 
 ## You don't need this, unless 👇
 
@@ -17,7 +18,8 @@
 ```bash
 # tree -L 1 clients/
 clients/
-└── vscode
+├── vscode
+└── zed
 ```
 
 ### Configuration
