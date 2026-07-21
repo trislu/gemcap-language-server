@@ -4,7 +4,6 @@
 [![Cargo Publish](https://github.com/trislu/gemcap-language-server/actions/workflows/cargo-publish.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/cargo-publish.yml)
 [![Latest Version](https://img.shields.io/crates/v/gemcap-language-server.svg)](https://crates.io/crates/gemcap-language-server)
 [![License](https://img.shields.io/crates/l/gemcap-language-server.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/dynamic/json?label=Visual%20Studio%20Marketplace&prefix=v&query=%24.version&url=https%3A%2F%2Fvscode-badge.azurewebsites.net%2Fapi%2Fget%2Fk19.gemtext)](https://marketplace.visualstudio.com/items?itemName=k19.gemtext)
 
 ## You don't need this, unless 👇
 
@@ -12,15 +11,6 @@
 - You want to experience developing *LSP*💩 for editors.
 
 ## If you really 🗿
-
-### Supported clients
-
-```bash
-# tree -L 1 clients/
-clients/
-├── vscode
-└── zed
-```
 
 ### Configuration
 
@@ -32,7 +22,35 @@ See [src/server.rs](src/server.rs)
 
 |Feature|LSP request|Description|
 |---|---|---|
+|`Diagnostic`|*textDocument/diagnostic*|Display error on invalid URLs, see [gemtext-specification](https://geminiprotocol.net/docs/gemtext-specification.gmi).|
 |`Completion`|*textDocument/completion*|Type <kbd>?</kbd> in the first column to trigger completions.|
-|`Goto Definition`|*textDocument/definition*|Navigate between local `.gmi` files.|
 |`Folding Range`|*textDocument/foldingRange*|Fold the *preformatted(```)*  sections.|
+|`Goto Definition`|*textDocument/definition*|Navigate between local `.gmi` files.|
 |`Semantic Tokens`|*textDocument/semanticTokens/full*|Additional highlight support.|
+
+---
+
+## Supported Clients
+
+```bash
+# tree -L 1 clients/
+clients/
+├── vscode
+└── zed
+```
+
+<p align="center">
+  <a href="clients/vscode">vscode</a>
+</p>
+
+<p align="center">
+  <img src="resources/screenshots/client-vscode.png" alt="vscode" width="800">
+</p>
+
+<p align="center">
+  <a href="clients/zed">zed</a>
+</p>
+
+<p align="center">
+  <img src="resources/screenshots/client-zed.png" alt="vscode" width="800">
+</p>

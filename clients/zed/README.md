@@ -2,6 +2,10 @@
 
 _This is a zed extension for [gemtext](https://geminiprotocol.net/docs/gemtext.gmi), via the [LSP(Language Server Protocol)](https://microsoft.github.io/language-server-protocol/)._
 
+<p align="center">
+  <img src="../../resources/screenshots/client-zed.png" alt="vscode" width="800">
+</p>
+
 ## Install `gemcap-language-server`
 
 1. Via cargo (_recommended_): `cargo install gemcap-language-server`
