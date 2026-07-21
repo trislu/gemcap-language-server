@@ -26,6 +26,7 @@
 mod client;
 mod completion;
 mod config;
+mod diagnostic;
 mod fold;
 mod gemtext;
 mod goto;

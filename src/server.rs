@@ -6,11 +6,13 @@ use tower_lsp_server::{
     jsonrpc::{self, Error},
     ls_types::{
         CompletionParams, CompletionResponse, ConfigurationItem, DeleteFilesParams,
-        DidChangeConfigurationParams, DidChangeTextDocumentParams, DidOpenTextDocumentParams,
-        FoldingRange, FoldingRangeParams, FoldingRangeProviderCapability, GotoDefinitionParams,
-        GotoDefinitionResponse, InitializeParams, InitializeResult, InitializedParams, OneOf,
-        SemanticTokensParams, SemanticTokensResult, ServerCapabilities, ServerInfo,
-        TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
+        DiagnosticOptions, DiagnosticServerCapabilities, DidChangeConfigurationParams,
+        DidChangeTextDocumentParams, DidOpenTextDocumentParams, DocumentDiagnosticParams,
+        DocumentDiagnosticReportResult, FoldingRange, FoldingRangeParams,
+        FoldingRangeProviderCapability, GotoDefinitionParams, GotoDefinitionResponse,
+        InitializeParams, InitializeResult, InitializedParams, OneOf, SemanticTokensParams,
+        SemanticTokensResult, ServerCapabilities, ServerInfo, TextDocumentSyncCapability,
+        TextDocumentSyncKind, Uri,
     },
 };
 
@@ -18,7 +20,7 @@ use crate::{
     client::{self, Window, Workspace},
     completion,
     config::Config,
-    fold,
+    diagnostic, fold,
     gemtext::Gemtext,
     goto, info, semantic_token, warning,
 };
@@ -60,6 +62,9 @@ impl LanguageServer for Server {
                 folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
                 definition_provider: Some(OneOf::Left(true)),
                 completion_provider: Some(completion::capability()),
+                diagnostic_provider: Some(DiagnosticServerCapabilities::Options(
+                    DiagnosticOptions::default(),
+                )),
                 ..Default::default()
             },
             ..Default::default()
@@ -207,5 +212,18 @@ impl LanguageServer for Server {
             return Ok(completion::handle(trigger, pos));
         }
         Ok(None)
+    }
+
+    async fn diagnostic(
+        &self,
+        params: DocumentDiagnosticParams,
+    ) -> jsonrpc::Result<DocumentDiagnosticReportResult> {
+        let uri = &params.text_document.uri.to_string();
+        Window::log(info!(format!("diagnostic: {uri}"))).await;
+        let Some(gemtext) = self.gemtext_cache.get(uri).await else {
+            Window::log(warning!(format!("failed to found gemtext: {uri}"))).await;
+            return Err(Error::internal_error());
+        };
+        Ok(diagnostic::handle(&gemtext))
     }
 }
