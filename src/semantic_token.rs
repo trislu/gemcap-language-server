@@ -42,6 +42,18 @@ pub(crate) fn capability() -> SemanticTokensServerCapabilities {
     })
 }
 
+/// Returns the number of UTF-16 code units in a byte range of the rope.
+///
+/// LSP semantic token positions use UTF-16 code unit offsets, but tree-sitter
+/// and ropey store text as UTF-8. For ASCII text, byte and UTF-16 offsets are
+/// identical, but multi-byte characters (e.g., Chinese) span 3 UTF-8 bytes but
+/// only 1 UTF-16 code unit, so a direct byte-offset delta would be incorrect.
+fn byte_range_to_utf16_len(rope: &Rope, range: Range<usize>) -> u32 {
+    rope.get_byte_slice(range)
+        .map(|s| s.chars().map(|c| c.len_utf16()).sum::<usize>() as u32)
+        .unwrap_or(0)
+}
+
 /// Encodes a single token into VS Code's delta-based semantic token format.
 ///
 /// See: https://github.com/microsoft/vscode-extension-samples/blob/5ae1f7787122812dcc84e37427ca90af5ee09f14/semantic-tokens-sample/vscode.proposed.d.ts#L71
@@ -52,15 +64,18 @@ fn encode_token(rope: &Rope, prev: Range<usize>, token: &Token) -> SemanticToken
     let delta_line = (cur_line - prev_line) as u32;
 
     let delta_start = if delta_line > 0 {
-        (range.start - rope.line_to_byte(cur_line)) as u32
+        let line_start_byte = rope.line_to_byte(cur_line);
+        byte_range_to_utf16_len(rope, line_start_byte..range.start)
     } else {
-        (range.start - prev.start) as u32
+        byte_range_to_utf16_len(rope, prev.start..range.start)
     };
+
+    let length = byte_range_to_utf16_len(rope, range.start..range.end);
 
     SemanticToken {
         delta_line,
         delta_start,
-        length: (range.end - range.start) as u32,
+        length,
         token_type,
         token_modifiers_bitset: 0,
     }
