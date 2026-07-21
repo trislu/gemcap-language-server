@@ -1,6 +1,6 @@
 [package]
 name = "gemcap-language-server"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "A language server for writing gemini capsule implemented in rust"
 authors = ["Lu Kai <mailto:lukai@mail.ustc.edu.cn>"]
