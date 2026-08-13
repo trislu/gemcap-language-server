@@ -1,4 +1,4 @@
-name = "gemtext"
+name = "Gemtext"
 grammar = "gemtext"
 path_suffixes = ["gmi", "gemini"]
 line_comments = []
