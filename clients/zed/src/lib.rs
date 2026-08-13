@@ -2,6 +2,9 @@ use zed_extension_api::{self as zed, Os, Result};
 
 struct GemtextExtension;
 
+const THIS_LANGUAGE_SERVER: &'static str = "gemcap-language-server";
+const THIS_REPOSITORY_OWNER: &'static str = "trislu";
+
 impl zed::Extension for GemtextExtension {
     fn new() -> Self {
         Self
@@ -22,13 +25,14 @@ impl zed::Extension for GemtextExtension {
 
     fn language_server_workspace_configuration(
         &mut self,
-        _language_server_id: &zed::LanguageServerId,
+        language_server_id: &zed::LanguageServerId,
         worktree: &zed::Worktree,
     ) -> Result<Option<serde_json::Value>> {
-        let settings = zed::settings::LspSettings::for_worktree("gemtext", worktree)?;
+        let settings =
+            zed::settings::LspSettings::for_worktree(&language_server_id.to_string(), worktree)?;
 
-        // Forward the gemtext settings (capsule_address, etc.) to the server
-        // so it receives them via workspace/configuration with section "gemtext"
+        // Forward the language server settings (capsule_address, etc.) to the server
+        // so it receives them via workspace/configuration
         if let Some(settings) = settings.settings {
             return Ok(Some(settings));
         }
@@ -41,8 +45,9 @@ fn find_server_path(
     language_server_id: &zed::LanguageServerId,
     worktree: &zed::Worktree,
 ) -> Result<String> {
-    // 1. Read binary path from Zed settings (lsp.gemtext.path)
-    if let Ok(settings) = zed::settings::LspSettings::for_worktree("gemtext", worktree)
+    // 1. Read binary path from Zed lsp setting, as user might choose a different server
+    if let Ok(settings) =
+        zed::settings::LspSettings::for_worktree(&language_server_id.to_string(), worktree)
         && let Some(binary) = settings.binary
         && let Some(path) = binary.path
     {
@@ -56,8 +61,8 @@ fn find_server_path(
         }
     }
 
-    // 2. Check if the server is on the user's PATH
-    if let Some(path) = worktree.which("gemcap-language-server") {
+    // 2. If the language server is not customized, attempt to find this one in $PATH
+    if let Some(path) = worktree.which(THIS_LANGUAGE_SERVER) {
         zed::set_language_server_installation_status(
             language_server_id,
             &zed::LanguageServerInstallationStatus::Downloading,
@@ -73,7 +78,7 @@ fn find_server_path(
 
     let (os, _arch) = zed::current_platform();
     let binary_name = format!(
-        "gemcap-language-server-{}",
+        "{THIS_LANGUAGE_SERVER}-{}",
         match os {
             Os::Mac => "darwin",
             Os::Linux => "linux",
@@ -82,7 +87,7 @@ fn find_server_path(
     );
 
     let release = zed::latest_github_release(
-        "trislu/gemcap-language-server",
+        "{THIS_REPOSITORY_OWNER}/{THIS_LANGUAGE_SERVER}",
         zed::GithubReleaseOptions {
             require_assets: true,
             pre_release: false,

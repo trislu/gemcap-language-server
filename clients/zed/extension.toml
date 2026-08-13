@@ -14,6 +14,6 @@ version = "0.7.0"
 repository = "https://github.com/trislu/tree-sitter-gemtext"
 rev = "ebd2c2eff318575d5d0cd091a23588e1e670d31e"
 
-[language_servers.gemtext]
-name = "Gemcap Language Server"
+[language_servers.gemtext-language-server]
+name = "Gemtext Language Server"
 languages = ["gemtext"]
