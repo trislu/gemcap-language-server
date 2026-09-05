@@ -124,7 +124,7 @@ impl LanguageServer for Server {
         Window::log(info!(format!("did_change: {uri}"))).await;
         for change_event in &params.content_changes {
             if change_event.range.is_some() {
-                Window::log(warning!(format!("unsupported incremental change"))).await;
+                Window::log(warning!("unsupported incremental change")).await;
             } else {
                 // Full document sync: the text is the complete new content.
                 self.gemtext_cache
