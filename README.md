@@ -4,6 +4,7 @@
 [![Cargo Publish](https://github.com/trislu/gemcap-language-server/actions/workflows/cargo-publish.yml/badge.svg)](https://github.com/trislu/gemcap-language-server/actions/workflows/cargo-publish.yml)
 [![Latest Version](https://img.shields.io/crates/v/gemcap-language-server.svg)](https://crates.io/crates/gemcap-language-server)
 [![License](https://img.shields.io/crates/l/gemcap-language-server.svg)](LICENSE)
+[![Visual Studio Marketplace Version](https://vsmarketplacebadges.dev/version-short/k19.gemtext.png)](https://marketplace.visualstudio.com/items?itemName=k19.gemtext)
 
 ## You don't need this, unless 👇
 
@@ -44,7 +45,7 @@ clients/
 </p>
 
 <p align="center">
-  <img src="resources/screenshots/client-vscode.png" alt="vscode" width="800">
+  <img src="resources/screenshots/20260905-vscode.png" alt="vscode" width="800">
 </p>
 
 <p align="center">
@@ -52,5 +53,5 @@ clients/
 </p>
 
 <p align="center">
-  <img src="resources/screenshots/client-zed.png" alt="vscode" width="800">
+  <img src="resources/screenshots/20260905-zed.png" alt="zed" width="800">
 </p>
